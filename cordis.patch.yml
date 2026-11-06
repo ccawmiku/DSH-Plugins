@@ -1,0 +1,6 @@
+- insert:
+    - id: dsh-response-keep-partial
+      name: dsh-response-keep-partial
+      config:
+        enabled: true
+        providers: []
