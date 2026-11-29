@@ -1,7 +1,7 @@
 {
   "name": "dsh-progress-commentary",
-  "version": "0.2.1",
-  "description": "主模型自然语言进度说明；复用 Codex 公开提示词规则",
+  "version": "0.2.2",
+  "description": "编程协作进度播报；主模型在执行过程中主动汇报进展",
   "type": "module",
   "main": "./lib/index.js",
   "exports": {
@@ -16,7 +16,7 @@
   "license": "Apache-2.0",
   "engines": {
     "node": ">=24.9.0",
-    "dsh": "0.2.1-rc.2 || 0.2.1-rc.3"
+    "dsh": ">=0.2.1-rc.2 <0.3.0"
   },
   "files": [
     "lib",

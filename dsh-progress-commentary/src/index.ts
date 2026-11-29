@@ -6,22 +6,20 @@ import type {} from '@deepseek-ai/dsh-system-prompt'
 import type {} from '@deepseek-ai/dsh-agent'
 import type { Session } from '@deepseek-ai/dsh-session'
 
-/** Default policy adapted from pinned Apache-2.0 Codex prompt excerpts. */
+/** Default policy adapted from custom collaborative progress instructions. */
 export const defaultPolicy = readFileSync(new URL('../prompts/commentary.md', import.meta.url), 'utf8').trim()
 
 /** Fields editable from the standard Plugins configuration form. */
 export interface Config {
   enabled: Volatile<boolean>
-  language: Volatile<string>
   instructions: Volatile<string>
   intervalSeconds: Volatile<number>
 }
 
 /** No provider or credential is needed: all text is generated in the main model's existing calls. */
 export const Config = z.object({
-  enabled: z.boolean().default(true).description('启用主模型自然语言进度说明').volatile(),
-  language: z.string().default('跟随用户本轮使用的语言').description('进度说明的语言').volatile(),
-  instructions: z.string().default(defaultPolicy).description('进度规则；留空时不注入').volatile(),
+  enabled: z.boolean().default(true).description('启用编程协作进度播报').volatile(),
+  instructions: z.string().default(defaultPolicy).description('进度播报规则；留空时不注入').volatile(),
   intervalSeconds: z.natural().min(30).max(86400).default(180).description('连续没有公开进度的提醒间隔（秒）；默认 3 分钟，仅在下一次模型响应前提醒').volatile(),
 })
 
@@ -58,9 +56,9 @@ export function apply(ctx: Context, config: Config): void {
       const state = agent && activity.get(agent.session)
       const due = state && Date.now() - state.lastTextAt >= config.intervalSeconds.get() * 1000
       const reminder = due
-        ? '\n\nProgress update due: the user has not heard from you for a while. Give one short, natural update grounded in the work so far: a useful finding, a changed approach, a blocker, or the question you are resolving and why it matters. Group related checks instead of announcing individual reads, searches or commands. If there is no new result, say what remains unresolved without inventing progress. Continue with the actual tools if needed; if finished, answer normally. Do not mention the reminder or elapsed interval.'
+        ? '\n\n【进度提醒】用户已有一段时间未收到进展汇报。请给出一句简短自然的阶段性进展更新，说明已完成什么、发现了什么或接下来要解决的问题。无需列举细碎命令，保持自然交流，随后继续执行任务。'
         : ''
-      return `${policy}\n\nCommentary language preference: ${config.language.get()}${reminder}`
+      return `${policy}${reminder}`
     },
   }))
 }
