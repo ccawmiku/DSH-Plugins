@@ -7,7 +7,7 @@ import { writeFile } from 'node:fs/promises'
 
 await mkdir('dist', { recursive: true })
 const sums = []
-for (const name of ['dsh-progress-commentary', 'dsh-reasoning-translation']) {
+for (const name of ['dsh-progress-commentary']) {
   const directory = resolve('packages', name)
   for (const file of ['lib/index.js', 'cordis.patch.yml', 'README.md', 'LICENSE']) await readFile(`${directory}/${file}`)
   const npm = process.env.npm_execpath
@@ -18,7 +18,6 @@ for (const name of ['dsh-progress-commentary', 'dsh-reasoning-translation']) {
   const [entry] = JSON.parse(packed.stdout)
   const files = entry.files.map(item => item.path)
   for (const file of ['lib/index.js', 'cordis.patch.yml', 'README.md']) if (!files.includes(file)) throw new Error(`Missing ${file}`)
-  if (name.includes('translation') && !files.includes('lib/client.js')) throw new Error('Missing browser factory')
   if (name.includes('progress') && !files.includes('prompts/commentary.md')) throw new Error('Missing runtime prompt')
   const bytes = await readFile(resolve('dist', entry.filename))
   sums.push(`${createHash('sha256').update(bytes).digest('hex')}  ${entry.filename}`)

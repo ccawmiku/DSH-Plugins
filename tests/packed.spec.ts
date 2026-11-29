@@ -1,4 +1,4 @@
-/** Install-payload smoke: actual npm tarballs and built Host exports, no network or inference. */
+/** Install-payload smoke: actual npm tarball and built Host exports, no network or inference. */
 import { expect, it } from 'vitest'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, readFileSync } from 'node:fs'
@@ -9,7 +9,8 @@ import SystemPrompt, { renderContextSnapshot } from '@deepseek-ai/dsh-system-pro
 import LlmRuntime from '@deepseek-ai/dsh-llm'
 import SessionStore from '@deepseek-ai/dsh-session'
 
-it.each(['dsh-progress-commentary', 'dsh-reasoning-translation'])('loads built %s from its npm installation payload', async name => {
+it('loads built dsh-progress-commentary from its npm installation payload', async () => {
+  const name = 'dsh-progress-commentary'
   const directory = resolve('.checks/packed', name)
   mkdirSync(directory, { recursive: true })
   const version = JSON.parse(readFileSync(resolve('packages', name, 'package.json'), 'utf8')).version
@@ -26,8 +27,7 @@ it.each(['dsh-progress-commentary', 'dsh-reasoning-translation'])('loads built %
     await ctx.plugin(LlmRuntime)
     await ctx.plugin(SessionStore)
     await ctx.plugin(plugin)
-    if (name.includes('progress')) expect(renderContextSnapshot(await ctx.systemPrompt.assemble())).toContain('Progress commentary')
-    else expect(manifest.dsh.client.platform).toBe('web')
+    expect(renderContextSnapshot(await ctx.systemPrompt.assemble())).toContain('Progress commentary')
     expect(manifest.scripts?.postinstall).toBeUndefined()
   } finally { await ctx.fiber.dispose() }
 })

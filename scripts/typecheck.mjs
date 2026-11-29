@@ -30,9 +30,7 @@ for (const [key, values] of Object.entries(paths)) {
 }
 mkdirSync('.checks', { recursive: true })
 for (const [face, files] of Object.entries({
-  host: ['packages/dsh-progress-commentary/src/index.ts', 'packages/dsh-reasoning-translation/src/index.ts',
-    'tests/engine.spec.ts', 'tests/model.spec.ts', 'tests/progress.spec.ts', 'tests/loop.spec.ts', 'tests/packed.spec.ts'],
-  client: ['packages/dsh-reasoning-translation/src/client.ts', 'tests/presentation.spec.ts', 'tests/settings.spec.tsx'],
+  host: ['packages/dsh-progress-commentary/src/index.ts', 'tests/progress.spec.ts', 'tests/packed.spec.ts'],
 })) {
   const config = {
     compilerOptions: { target: 'ES2024', module: 'ESNext', moduleResolution: 'bundler', strict: true,
