@@ -43,5 +43,26 @@ jobs:
           cache-dependency-path: ${{ matrix.plugin }}/package-lock.json
       - run: npm ci --ignore-scripts
       - run: npm run build
+      - name: Check out the video plugin's DSH test baseline
+        if: matrix.plugin == 'dsh-video-input'
+        uses: actions/checkout@v7
+        with:
+          repository: deepseek-ai/deepseek-harness
+          ref: 22ddee3792402c3e70ec5f86a63c3e3e895a2f60
+          path: .ci/dsh-source
+          persist-credentials: false
+      - name: Install the DSH integration test dependencies
+        if: matrix.plugin == 'dsh-video-input'
+        working-directory: .ci/dsh-source
+        run: npx --yes pnpm@11.28.5 install --frozen-lockfile --ignore-scripts
+      - name: Install FFmpeg for the video integration test
+        if: matrix.plugin == 'dsh-video-input'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Test the video plugin offline
+        if: matrix.plugin == 'dsh-video-input'
+        env:
+          DSH_SOURCE: ${{ github.workspace }}/.ci/dsh-source
+        run: npm test -- --exclude tests/live.spec.js
       - run: npm test --if-present
+        if: matrix.plugin != 'dsh-video-input'
       - run: npm pack --dry-run --ignore-scripts
